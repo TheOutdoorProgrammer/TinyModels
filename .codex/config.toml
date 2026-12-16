@@ -1,2 +1,10 @@
-sandbox_mode = "read-only"
 approval_policy = "never"
+default_permissions = "tinymodel-edits"
+
+[permissions.tinymodel-edits]
+extends = ":read-only"
+
+[permissions.tinymodel-edits.filesystem.":workspace_roots"]
+"AGENTS.md" = "write"
+"models/counts/ai.go" = "write"
+"tinymodel/ai.go" = "write"
