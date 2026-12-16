@@ -1,0 +1,5 @@
+package tinymodel
+
+func Train() {
+
+}
