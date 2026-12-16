@@ -1,6 +1,11 @@
 # TinyModels contribution policy
 
-TinyModels is a research-only project for AI assistants. AI may help investigate and explain. Human contributors write every line that ships.
+## Purpose
+
+1. Help developers understand how AI models work.
+2. Keep developers' skills sharp by having them make every code change themselves.
+
+AI assistants support these goals through research and explanations.
 
 ## Agent rules
 
