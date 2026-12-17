@@ -1,9 +1,6 @@
 package tinymodel
 
 import (
-	encodingv1 "encoding/json"
-	"encoding/json/jsontext"
-	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"os"
@@ -11,11 +8,13 @@ import (
 	"strings"
 )
 
+type ModelName string
+
 type TrainingOptions struct {
 	Steps        int
 	TrainingFunc TrainingStep
 	Parameters   map[string]*Parameter
-	ModelDir     string
+	ModelName    ModelName
 }
 
 type TrainingStep func(map[string]*Parameter) error
@@ -30,8 +29,8 @@ func Train(t TrainingOptions) error {
 		return fmt.Errorf("Training steps must be positive")
 	}
 
-	if t.ModelDir == "" {
-		return fmt.Errorf("Model dir cannot be empty")
+	if t.ModelName == "" {
+		return fmt.Errorf("Model cannot be empty")
 	}
 
 	var nilParams []string
@@ -51,7 +50,7 @@ func Train(t TrainingOptions) error {
 		}
 	}
 
-	err := saveWeights(t.ModelDir, t.Parameters)
+	err := saveWeights(t.ModelName, t.Parameters)
 	if err != nil {
 		return err
 	}
@@ -60,34 +59,15 @@ func Train(t TrainingOptions) error {
 
 }
 
-func saveWeights(location string, p map[string]*Parameter) error {
+func saveWeights(model ModelName, m Model) error {
 
-	type SaveableParameter struct {
-		Human  float64
-		Binary BinaryArray
-	}
-
-	type SaveableModel map[string]SaveableParameter
-
-	saveableModel := make(SaveableModel, len(p))
-	for i, oldP := range p {
-		if oldP == nil {
-			return fmt.Errorf("Nil parameter in saveWeights")
-		}
-		human, binary := oldP.GetParameter()
-		saveableModel[i] = SaveableParameter{
-			Human:  human,
-			Binary: binary,
-		}
-	}
-
-	b, err := json.Marshal(saveableModel, jsontext.Multiline(true), encodingv1.FormatByteArrayAsArray(true))
+	saveableModel, err := m.marshal()
 	if err != nil {
 		return err
 	}
 
-	f := filepath.Join(location, "model.json")
-	err = os.WriteFile(f, b, 0644)
+	f := filepath.Join("models", string(model), "model.json")
+	err = os.WriteFile(f, saveableModel, 0644)
 	if err != nil {
 		return err
 	}

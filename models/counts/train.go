@@ -16,7 +16,7 @@ func Train() error {
 			}
 			return nil
 		},
-		ModelDir: "models/counts",
+		ModelName: ModelName,
 	}
 
 	err := tinymodel.Train(trainingOptions)

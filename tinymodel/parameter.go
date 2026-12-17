@@ -10,6 +10,13 @@ type Parameter struct {
 	binary BinaryArray
 }
 
+func (p *Parameter) EnsureNotNil(name string) error {
+	if p == nil {
+		return fmt.Errorf("Parameter %s is nil in model weights", name)
+	}
+	return nil
+}
+
 func (p *Parameter) UpdateParameter(binarySlice BinarySlice) error {
 	b, err := ensureBinaryLength(binarySlice)
 	if err != nil {
